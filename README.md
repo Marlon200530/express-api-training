@@ -1,4 +1,4 @@
-# EBA Backend Boilerplate
+# Backend Boilerplate
 
 Starter backend em Node.js com Express 5, TypeScript, Drizzle ORM, PostgreSQL e arquitetura modular por domínio.
 
