@@ -1,0 +1,6 @@
+{
+  "watch": ["src"],
+  "ext": "ts,json",
+  "ignore": ["dist", "node_modules", "drizzle"],
+  "exec": "tsx -r tsconfig-paths/register src/server.ts"
+}
