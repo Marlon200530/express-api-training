@@ -119,6 +119,7 @@ export const permissions = pgTable('permissions', {
   updatedAt: updatedAt()
 });
 
+
 export const userRoles = pgTable(
   'user_roles',
   {

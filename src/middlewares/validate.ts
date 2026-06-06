@@ -1,26 +1,35 @@
 import type { RequestHandler } from 'express';
 import type { z } from 'zod';
 
-export const validate =
+export const validateBody =
   (schema: z.ZodTypeAny): RequestHandler =>
-    (req, _res, next) => {
-      try {
-        const parsed = schema.parse({
-          body: req.body,
-          params: req.params,
-          query: req.query
-        }) as {
-          body?: unknown;
-          params?: unknown;
-          query?: unknown;
-        };
+  (req, _res, next) => {
+    try {
+      req.body = schema.parse(req.body);
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
 
-        req.body = parsed.body ?? req.body;
-        req.params = (parsed.params ?? req.params) as typeof req.params;
-        req.query = (parsed.query ?? req.query) as typeof req.query;
+export const validateParams =
+  (schema: z.ZodTypeAny): RequestHandler =>
+  (req, _res, next) => {
+    try {
+      req.params = schema.parse(req.params) as typeof req.params;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
 
-        next();
-      } catch (error) {
-        next(error);
-      }
-    };
+export const validateQuery =
+  (schema: z.ZodTypeAny): RequestHandler =>
+  (req, res, next) => {
+    try {
+      res.locals.query = schema.parse(req.query);
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };

@@ -2,22 +2,41 @@ import { passwordService } from '@/services/password.service';
 import { AppError } from '@/utils/appError';
 
 import { usersRepository } from './users.repository';
+import { updateUserInput } from './users.types';
 
 export const usersService = {
-  async create(input: { name: string; email: string; password: string }) {
-    const existingUser = await usersRepository.findByEmail(input.email);
+  async create(input: {
+    name: string;
+    email: string;
+    password: string;
+    telefone: string;
+    roleId: string;
+  }) {
+    // verificar se o email ja existe
+    const user = await usersRepository.findByEmail(input.email);
 
-    if (existingUser) {
-      throw AppError.conflict('Email already in use');
+    console.log(user);
+
+    if (user) {
+      throw AppError.conflict('O email já foi utilizado');
     }
 
+    const role = await usersRepository.findRoleById(input.roleId);
+    if (!role) {
+      throw AppError.badRequest('O roleId informado não existe');
+    }
+
+    // fazer hash da password
     const passwordHash = await passwordService.hash(input.password);
 
-    return usersRepository.create({
-      name: input.name,
-      email: input.email,
+    const { password: _password, ...rest } = input;
+
+    const newUser = {
+      ...rest,
       passwordHash
-    });
+    };
+
+    return await usersRepository.createUserWithRole(newUser);
   },
 
   async findById(id: string) {
@@ -26,6 +45,19 @@ export const usersService = {
     if (!user) {
       throw AppError.notFound('User not found');
     }
+
+    return user;
+  },
+
+  async deactivateById(id: string) {
+    await this.findById(id);
+    await usersRepository.deactivateById(id);
+  },
+
+  async updateById(id: string, data: updateUserInput) {
+    await this.findById(id);
+
+    const user = await usersRepository.updateById(id, data);
 
     return user;
   },

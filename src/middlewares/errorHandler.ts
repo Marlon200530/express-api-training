@@ -11,7 +11,13 @@ const normalizeError = (error: unknown) => {
   }
 
   if (error instanceof ZodError) {
-    return AppError.badRequest('Validation failed', error.flatten());
+    const issues = error.issues.map((issue) => ({
+      path: issue.path.map(String).join('.') || 'root',
+      message: issue.message,
+      code: issue.code
+    }));
+
+    return AppError.badRequest('Validation failed', { issues });
   }
 
   return new AppError('Internal server error');
