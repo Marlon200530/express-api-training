@@ -16,6 +16,6 @@ export const usersRoutes = Router();
 usersRoutes.post('/', validateBody(createUserBodySchema), asyncHandler(usersController.create));
 usersRoutes.get('/', validateQuery(listUsersQuerySchema), asyncHandler(usersController.list));
 usersRoutes.get('/:id', validateParams(getUserByIdParamsSchema), asyncHandler(usersController.findById));
-usersRoutes.patch(':/id', validateParams(getUserByIdParamsSchema), validateBody(updateUserBodySchema), asyncHandler(usersController.update))
+usersRoutes.patch('/:id', validateParams(getUserByIdParamsSchema), validateBody(updateUserBodySchema), asyncHandler(usersController.update))
 usersRoutes.delete('/:id', validateParams(getUserByIdParamsSchema), asyncHandler(usersController.deactivate));
 

@@ -9,11 +9,16 @@ export const createUserBodySchema = z.object({
   roleId: z.string().uuid()
 });
 
-export const updateUserBodySchema = z.object({
-  name: z.string().trim().min(3).max(120),
-  email: z.string().trim().email().max(255).toLowerCase(),
-  telefone: z.string().min(9).max(9).startsWith('8'),
-});
+export const updateUserBodySchema = z
+  .object({
+    name: z.string().trim().min(3).max(120),
+    email: z.string().trim().email().max(255).toLowerCase(),
+    telefone: z.string().min(9).max(9).startsWith('8')
+  })
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Informe pelo menos um campo para actualizar'
+  });
 
 export const getUserByIdParamsSchema = z.object({
   id: z.string().uuid()
