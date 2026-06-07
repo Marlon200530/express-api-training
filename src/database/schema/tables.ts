@@ -108,6 +108,8 @@ export const roles = pgTable('roles', {
   updatedAt: updatedAt()
 });
 
+
+
 export const permissions = pgTable('permissions', {
   id: id(),
   codigo: varchar('codigo', { length: 140 }).notNull().unique(),

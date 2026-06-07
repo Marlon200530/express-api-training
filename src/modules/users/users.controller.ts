@@ -2,7 +2,6 @@ import type { RequestHandler } from 'express';
 
 import { usersService } from './users.service';
 import type { ListUsersQuery } from './users.validation';
-import { date, success } from 'zod/v4';
 
 export const usersController = {
   create: (async (req, res) => {
@@ -37,6 +36,18 @@ export const usersController = {
       
   }) satisfies RequestHandler,
 
+  updatePassword: (async (req, res) => {
+    const {id} = req.params as {id: string};
+
+    const user = await usersService.updatePasswordById(id, req.body);
+
+    res.status(200).json({
+      success: true,
+      data: {user}
+    });
+
+  }) satisfies RequestHandler,
+
 
   deactivate: (async (req, res) => {
     const { id } = req.params as { id: string };
@@ -45,7 +56,7 @@ export const usersController = {
     res.status(204).send();
   }) satisfies RequestHandler,
 
-  list: (async (req, res) => {
+  list: (async (_req, res) => {
     const query = res.locals.query as ListUsersQuery;
     const users = await usersService.list(query);
 

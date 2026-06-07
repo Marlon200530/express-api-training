@@ -7,6 +7,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   REDIS_HOST: z.string().min(1, 'REDIS_HOST is required'),
   REDIS_PORT:z.coerce.number().default(6379),
+  SESSION_SECRET: z.string().min(18).max(255),
   DATABASE_SSL: z.coerce.boolean().default(false),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   TRUST_PROXY: z.coerce.boolean().default(false),

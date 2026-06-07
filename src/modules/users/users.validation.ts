@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { email } from 'zod/v4';
 
 export const createUserBodySchema = z.object({
   name: z.string().trim().min(3).max(120),
@@ -19,6 +18,12 @@ export const updateUserBodySchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Informe pelo menos um campo para actualizar'
   });
+
+
+export const updateUserPasswordBodySchema = z.object({
+  currentPassword: z.string().min(8).max(128),
+  newPassword: z.string().min(8).max(128)
+});
 
 export const getUserByIdParamsSchema = z.object({
   id: z.string().uuid()

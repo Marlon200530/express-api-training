@@ -8,7 +8,8 @@ import {
   createUserBodySchema,
   getUserByIdParamsSchema,
   listUsersQuerySchema,
-  updateUserBodySchema
+  updateUserBodySchema,
+  updateUserPasswordBodySchema
 } from './users.validation';
 
 export const usersRoutes = Router();
@@ -17,5 +18,6 @@ usersRoutes.post('/', validateBody(createUserBodySchema), asyncHandler(usersCont
 usersRoutes.get('/', validateQuery(listUsersQuerySchema), asyncHandler(usersController.list));
 usersRoutes.get('/:id', validateParams(getUserByIdParamsSchema), asyncHandler(usersController.findById));
 usersRoutes.patch('/:id', validateParams(getUserByIdParamsSchema), validateBody(updateUserBodySchema), asyncHandler(usersController.update))
+usersRoutes.patch('/:id/change-password', validateParams(getUserByIdParamsSchema), validateBody(updateUserPasswordBodySchema), asyncHandler(usersController.updatePassword))
 usersRoutes.delete('/:id', validateParams(getUserByIdParamsSchema), asyncHandler(usersController.deactivate));
 

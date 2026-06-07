@@ -7,5 +7,10 @@ export type createUserInput = {
     passwordHash: string
 }
 
-export type updateUserInput = Omit<createUserInput, 'passwordHash' | 'roleId' >;
 
+export type updateUserPasswordInput = {
+    currentPassword: string,
+    newPassword: string
+}
+
+export type updateUserInput = Omit<createUserInput, 'passwordHash' | 'roleId' >;

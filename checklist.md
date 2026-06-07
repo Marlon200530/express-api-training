@@ -9,17 +9,22 @@
 
 ## User Management
 
-- [ ] Implement User CRUD
+- [x] Implement User CRUD
 
 # June 7, 2026
 
-## Authentication
+- [x] Implement password update
+- [x] Implement user login
+- [x] Implement Session authentication
+- [x] Implement password hashing
+- [x] Implement logout
 
-- [ ] Implement user registration
-- [ ] Implement user login
-- [ ] Implement JWT authentication
-- [ ] Implement password hashing
-- [ ] Implement logout
+# June 8, 2026
+- [ ] Implement role update
+- [ ] Implement permissions
+- [ ] Implement permissions update
+- [ ] Implement role and permissions middleware
+
 
 ## Quality
 

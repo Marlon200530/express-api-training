@@ -7,6 +7,8 @@ export type AuthUser = {
   id: string;
   name: string;
   email: string;
+  telefone: string;
+  role: string ;
 };
 
 export const authService = {
@@ -26,7 +28,9 @@ export const authService = {
     return {
       id: user.id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      telefone: user.telefone ?? '',
+      role: user.role?.codigo ?? ''
     };
   }
 };

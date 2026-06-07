@@ -16,6 +16,36 @@ const publicUserColumns = {
 
 export type PublicUser = typeof publicUserColumns;
 
+type JoinedUser = {
+  roles: typeof roles.$inferSelect | null;
+  user_roles: typeof userRoles.$inferSelect | null;
+  users: typeof users.$inferSelect;
+};
+
+const toUserWithRole = (user: JoinedUser) => {
+  const { passwordHash: _passwordHash, ...publicUser } = user.users;
+
+  return {
+    ...publicUser,
+    role: user.roles
+      ? {
+          id: user.roles.id,
+          codigo: user.roles.codigo,
+          nome: user.roles.nome,
+          descricao: user.roles.descricao,
+          estado: user.roles.estado
+        }
+      : null
+  };
+};
+
+const toUserWithPassword = (user: JoinedUser) => {
+  return {
+    ...toUserWithRole(user),
+    passwordHash: user.users.passwordHash
+  };
+};
+
 export const usersRepository = {
   async createUserWithRole(data: createUserInput) {
     const result = await db.transaction(async (tx) => {
@@ -55,7 +85,19 @@ export const usersRepository = {
       .where(eq(users.id, id))
       .limit(1);
 
-    return user ?? null;
+    return user ? toUserWithRole(user) : null;
+  },
+
+  async findByIdWithPassword(id: string) {
+    const [user] = await db
+      .select()
+      .from(users)
+      .leftJoin(userRoles, eq(userRoles.userId, users.id))
+      .leftJoin(roles, eq(roles.id, userRoles.roleId))
+      .where(eq(users.id, id))
+      .limit(1);
+
+    return user ? toUserWithPassword(user) : null;
   },
 
   async findByEmail(email: string) {
@@ -71,15 +113,14 @@ export const usersRepository = {
 
   async findByEmailWithPassword(email: string) {
     const [user] = await db
-      .select({
-        ...publicUserColumns,
-        passwordHash: users.passwordHash
-      })
+      .select()
       .from(users)
+      .leftJoin(userRoles, eq(userRoles.userId, users.id))
+      .leftJoin(roles, eq(roles.id, userRoles.roleId))
       .where(eq(users.email, email))
       .limit(1);
 
-    return user ?? null;
+    return user ? toUserWithPassword(user) : null;
   },
 
   async findRoleById(roleId: string) {
@@ -108,6 +149,18 @@ export const usersRepository = {
         estado: 'inactivo'
       })
       .where(eq(users.id, id));
+  },
+
+  async updatePasswordById(id: string, passwordHash: string) {
+    const [user] = await db
+      .update(users)
+      .set({
+        passwordHash: passwordHash
+      })
+      .where(eq(users.id, id))
+      .returning(publicUserColumns);
+
+    return user;
   },
 
   async list(_options: { limit: number; offset: number }) {}

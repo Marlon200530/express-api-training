@@ -2,7 +2,7 @@ import { passwordService } from '@/services/password.service';
 import { AppError } from '@/utils/appError';
 
 import { usersRepository } from './users.repository';
-import { updateUserInput } from './users.types';
+import type { updateUserInput, updateUserPasswordInput } from './users.types';
 
 export const usersService = {
   async create(input: {
@@ -60,6 +60,22 @@ export const usersService = {
     const user = await usersRepository.updateById(id, data);
 
     return user;
+  },
+
+  async updatePasswordById(id: string, data: updateUserPasswordInput) {
+    const user = await usersRepository.findByIdWithPassword(id);
+
+    if (!user) {
+      throw AppError.notFound('User not found');
+    }
+
+    const isPasswordMatching = await passwordService.compare(data.currentPassword, user.passwordHash);
+
+    if (!isPasswordMatching) throw AppError.badRequest('Impossivel alterar a senha');
+
+    const newPasswordHash = await passwordService.hash(data.newPassword);
+
+    return await usersRepository.updatePasswordById(id, newPasswordHash);
   },
 
   list(options: { limit: number; offset: number }) {
